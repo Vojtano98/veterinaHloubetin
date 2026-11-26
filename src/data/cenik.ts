@@ -55,23 +55,23 @@ export const cenik: PriceSection[] = [
     items: [
       {
         name: "kočka",
-        price: "3 000 Kč"
+        price: "3 500 Kč"
       },
       {
         name: "kocour",
-        price: "2 200 Kč"
+        price: "2 500 Kč"
       },
       {
         name: "fena 1–10 kg *",
-        price: "7 000 – 8 000 Kč"
+        price: "8 000 Kč"
       },
       {
         name: "fena 10–20 kg *",
-        price: "9 000 Kč"
+        price: "12 000 Kč"
       },
       {
         name: "fena 20–40 kg *",
-        price: "10 000 Kč"
+        price: "15 000 Kč"
       },
       {
         name: "fena nad 40 kg *",
@@ -160,11 +160,7 @@ export const cenik: PriceSection[] = [
         price: "2 000 Kč"
       },
       {
-        name: "čištění zubů ultrazvukem – malý pes, kočka (bez extrakcí zubů)",
-        price: "cca 3 500 Kč"
-      },
-      {
-        name: "čištění zubů ultrazvukem – velký pes (bez extrakcí zubů)",
+        name: "čištění zubů ultrazvukem (bez extrakcí zubů)",
         price: "od 5 000 Kč"
       },
       {
