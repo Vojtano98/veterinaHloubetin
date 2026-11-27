@@ -112,6 +112,29 @@ export function barInfo(list: Vyjimka[], now = new Date()): { kind: 'pohotovost'
 
   const diff = keyNum(h.date) - today;
   const d = new Date(`${h.date}T12:00:00Z`);
+
+  // Navazující zavřené dny (např. celý víkend) oznámí lišta jednou zprávou, ne jen první z nich
+  const closed = (x: Hodiny) => !(x.opens && x.closes);
+  let last = h;
+  if (closed(h)) {
+    const all = list.filter(isHodiny).filter(closed);
+    for (let next; (next = all.find((x) => keyNum(x.date) === keyNum(last.date) + 1)); ) last = next;
+  }
+  if (last !== h) {
+    const days = keyNum(last.date) - keyNum(h.date) + 1;
+    const end = new Date(`${last.date}T12:00:00Z`);
+    const range = `${d.getUTCMonth() === end.getUTCMonth() ? `${d.getUTCDate()}.` : date(d)}–${date(end)}`;
+    const text =
+      diff === 0 && days === 2
+        ? 'Dnes a zítra výjimečně zavřeno.'
+        : diff === 0
+          ? `Až do ${date(end)} výjimečně zavřeno.`
+          : d.getUTCDay() === 6 && days === 2
+            ? `O víkendu ${range} výjimečně zavřeno.`
+            : `Ve dnech ${range} výjimečně zavřeno.`;
+    return { kind: 'hodiny', text };
+  }
+
   const den = diff === 0 ? 'Dnes' : diff === 1 ? `Zítra (${date(d)})` : cap(`${dayIn[d.getUTCDay()]} ${date(d)}`);
   const what = h.opens && h.closes ? `výjimečně otevřeno ${fmt(h.opens)}–${fmt(h.closes)}` : 'výjimečně zavřeno';
   return { kind: 'hodiny', text: `${den} ${what}.` };

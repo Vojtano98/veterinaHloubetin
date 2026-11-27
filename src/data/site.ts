@@ -56,6 +56,9 @@ export const site = {
       announceFrom: '2026-10-29T00:01:00+01:00',
       announceTo: '2026-10-29T19:00:00+01:00',
     },
+    // Víkend 28.–29. 11. 2026 výjimečně zavřeno, od pondělí běžné ordinační hodiny
+    { kind: 'hodiny', date: '2026-11-28' },
+    { kind: 'hodiny', date: '2026-11-29' },
   ] as Vyjimka[],
 
   social: {
