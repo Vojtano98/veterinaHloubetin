@@ -88,6 +88,18 @@ describe('barInfo – navazující zavřené dny jednou zprávou', () => {
     assert.equal(openStatus(rozvrh, vikend, true, at('2026-11-28T09:00:00+01:00')).title, 'Zavřeno');
     assert.equal(openStatus(rozvrh, vikend, false, at('2026-11-29T16:30:00+01:00')).text, 'Nyní zavřeno · otevíráme zítra v 8:00');
   });
+  test('v pondělí vše jako běžně: lišta s hodinami, pilulka podle ordinační doby', () => {
+    const week: [string, string] = ['08:00', '19:00'];
+    const rozvrh: Rozvrh = [['16:00', '18:00'], week, week, week, week, week, ['08:00', '12:00']];
+    const s = (iso: string) => openStatus(rozvrh, vikend, true, at(iso));
+    assert.equal(barInfo(vikend, at('2026-11-30T00:00:00+01:00')), null);
+    assert.deepEqual(s('2026-11-30T07:59:00+01:00'), { open: false, emergency: false, title: 'Zavřeno', text: 'Otevíráme dnes v 8:00' });
+    assert.deepEqual(s('2026-11-30T08:00:00+01:00'), { open: true, emergency: false, title: 'Otevřeno', text: 'Zavíráme v 19:00' });
+    assert.equal(s('2026-11-30T19:00:00+01:00').text, 'Otevíráme zítra v 8:00');
+    // Další víkend už běžně otevřeno
+    assert.equal(s('2026-12-05T09:00:00+01:00').open, true);
+    assert.equal(s('2026-12-06T16:30:00+01:00').open, true);
+  });
 });
 
 describe('pohotovost přes půlnoc (25.–26. 10. 2026, den změny na zimní čas)', () => {
