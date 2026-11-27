@@ -75,7 +75,7 @@ export const cenik: PriceSection[] = [
       },
       {
         name: "fena nad 40 kg *",
-        price: "15 000 Kč"
+        price: "od 15 000 Kč"
       },
       {
         name: "pes dle velikosti *",
