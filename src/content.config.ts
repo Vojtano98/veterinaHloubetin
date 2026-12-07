@@ -23,6 +23,14 @@ const clanky = defineCollection({
       related: z.array(z.string()).optional(),
       // Pro jaká zvířata je článek určen (filtr v seznamu článků)
       zvirata: z.array(z.enum(['psi', 'kocky', 'drobni-savci', 'plazi'])).default([]),
+      // Sezónní štítek na kartě článku (každý rok v období od–do, datum MM-DD, vyhodnocuje se v prohlížeči podle času v Praze)
+      sezona: z
+        .object({
+          od: z.string().regex(/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, 'Datum ve tvaru MM-DD, např. 12-01'),
+          do: z.string().regex(/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, 'Datum ve tvaru MM-DD, např. 02-29'),
+          stitek: z.string().default('Aktuální téma'),
+        })
+        .optional(),
       // Odkazy na služby, ke kterým se článek vztahuje (zobrazí výzvu k objednání)
       cta: z.enum(['rezervace', 'telefon', 'zadna']).default('rezervace'),
       // Shrnutí pod nadpisem a časté otázky (SEO/GEO). Na produkci se zobrazí,

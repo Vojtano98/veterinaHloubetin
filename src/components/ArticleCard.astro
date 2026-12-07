@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { animals, formatDate, isoDate, type Article } from '../lib/articles';
+import Icon from './Icon.astro';
 
 interface Props {
   article: Article;
@@ -9,15 +10,24 @@ interface Props {
 }
 
 const { article, headingLevel: H = 'h2', showExcerpt = true } = Astro.props;
-const { title, cover, pubDate, excerpt, description, zvirata } = article.data;
+const { title, cover, pubDate, excerpt, description, zvirata, sezona } = article.data;
 const href = `/${article.id}/`;
 const perex = excerpt || description;
 ---
 
-<article class="acard">
+<article class="acard" data-sezona-od={sezona?.od} data-sezona-do={sezona?.do}>
   <a href={href} class="acard__img" tabindex="-1" aria-hidden="true">
     <Image src={cover} alt="" width={400} height={250} widths={[400, 800]} sizes="(max-width: 767px) 90vw, 360px" />
   </a>
+  {
+    sezona && (
+      // Sezónní štítek přes obrázek; zobrazí ho skript jen v daném období, takže nehýbe rozvržením
+      <span class="acard__badge" data-sezona-badge hidden>
+        <Icon name="snow" size={15} />
+        {sezona.stitek}
+      </span>
+    )
+  }
   <div class="acard__body">
     <H class="acard__title"><a href={href}>{title}</a></H>
     <p class="acard__meta">
@@ -29,8 +39,19 @@ const perex = excerpt || description;
   </div>
 </article>
 
+<script>
+  import { inSeason } from '../lib/sezona';
+
+  document.querySelectorAll<HTMLElement>('.acard[data-sezona-od]').forEach((card) => {
+    if (!inSeason(card.dataset.sezonaOd!, card.dataset.sezonaDo!)) return;
+    card.classList.add('is-sezona');
+    card.querySelector<HTMLElement>('[data-sezona-badge]')!.hidden = false;
+  });
+</script>
+
 <style>
   .acard {
+    position: relative;
     display: flex;
     flex-direction: column;
     height: 100%;
@@ -45,6 +66,40 @@ const perex = excerpt || description;
   .acard:hover {
     transform: translateY(-3px);
     box-shadow: 0 16px 24px -8px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Sezónní článek: štítek přes obrázek a oranžový rámeček karty */
+  .acard.is-sezona {
+    border-color: var(--c-orange);
+    box-shadow: 0 0 0 1px var(--c-orange), 0 12px 30px -16px rgba(249, 148, 32, 0.55);
+  }
+
+  .acard.is-sezona:hover {
+    box-shadow: 0 0 0 1px var(--c-orange), 0 16px 24px -8px rgba(0, 0, 0, 0.2);
+  }
+
+  .acard__badge {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px 6px 10px;
+    border-radius: 100px;
+    background: var(--c-navy);
+    color: var(--c-white);
+    font-family: var(--f-head);
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.2;
+    box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+  }
+
+  .acard__badge[hidden] {
+    display: none;
   }
 
   .acard__img {

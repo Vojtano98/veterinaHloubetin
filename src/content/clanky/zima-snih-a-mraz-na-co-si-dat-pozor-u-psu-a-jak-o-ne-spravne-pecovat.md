@@ -3,6 +3,8 @@ title: "Zima, sníh a mráz: Na co si dát pozor u psů a jak o ně správně pe
 description: "Sníh a mráz přinášejí psům i zdravotní rizika. Na co si dát v zimě pozor – podchlazení, péče o tlapky, posypová sůl a další tipy, jak psa chladným obdobím bezpečně provést."
 author: helena-pavelkova
 zvirata: [psi]
+# Štítek na kartě článku každou zimu (1. 12. – konec února)
+sezona: { od: '12-01', do: '02-29', stitek: 'Aktuálně v zimě' }
 pubDate: 2026-01-11T12:15:48+00:00
 updatedDate: 2026-06-12T10:33:16+00:00
 cover: "../../assets/uploads/2026/01/Hero-2.webp"
