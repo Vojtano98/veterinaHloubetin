@@ -71,6 +71,21 @@ const jsonLd = [
           ))
         }
       </ul>
+      <script is:inline>
+        // Sezónní články (štítek „Aktuálně v zimě“) v jejich období na začátek seznamu.
+        // Běží hned za seznamem, ještě než se vykreslí, aby karty neposkočily. Stejné pravidlo jako src/lib/sezona.ts.
+        (() => {
+          const list = document.currentScript.previousElementSibling;
+          const d = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague', month: '2-digit', day: '2-digit' }).format(new Date());
+          const top = [...list.children].filter((li) => {
+            const c = li.querySelector('[data-sezona-od]');
+            if (!c) return false;
+            const { sezonaOd: od, sezonaDo: to } = c.dataset;
+            return od <= to ? d >= od && d <= to : d >= od || d <= to;
+          });
+          list.prepend(...top);
+        })();
+      </script>
     </div>
 
     <div class="row">
