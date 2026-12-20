@@ -102,6 +102,28 @@ describe('barInfo – navazující zavřené dny jednou zprávou', () => {
   });
 });
 
+describe('neděle 20. 12. 2026 výjimečně zavřeno, v pondělí podle ordinační doby', () => {
+  const list: Vyjimka[] = [{ kind: 'hodiny', date: '2026-12-20' }];
+  const week: [string, string] = ['08:00', '19:00'];
+  const rozvrh: Rozvrh = [['16:00', '18:00'], week, week, week, week, week, ['08:00', '12:00']];
+
+  test('v neděli lišta „Dnes výjimečně zavřeno“ a pilulka „Zavřeno · otevíráme zítra v 8:00“', () => {
+    assert.equal(barInfo(list, at('2026-12-20T16:30:00+01:00'))?.text, 'Dnes výjimečně zavřeno.');
+    assert.deepEqual(openStatus(rozvrh, list, true, at('2026-12-20T16:30:00+01:00')), {
+      open: false,
+      emergency: false,
+      title: 'Zavřeno',
+      text: 'Otevíráme zítra v 8:00',
+    });
+    assert.equal(openStatus(rozvrh, list, false, at('2026-12-20T10:00:00+01:00')).text, 'Nyní zavřeno · otevíráme zítra v 8:00');
+  });
+  test('v pondělí běžná lišta a pilulka podle ordinační doby', () => {
+    assert.equal(barInfo(list, at('2026-12-21T00:00:30+01:00')), null);
+    assert.equal(openStatus(rozvrh, list, true, at('2026-12-21T07:59:00+01:00')).text, 'Otevíráme dnes v 8:00');
+    assert.equal(openStatus(rozvrh, list, true, at('2026-12-21T08:00:00+01:00')).open, true);
+  });
+});
+
 describe('pohotovost přes půlnoc (25.–26. 10. 2026, den změny na zimní čas)', () => {
   const okno = { from: '2026-10-25T20:30:00+01:00', to: '2026-10-26T08:00:00+01:00' };
   const list: Vyjimka[] = [{ ...okno, announceFrom: '2026-10-24T12:00:00+02:00' }];
