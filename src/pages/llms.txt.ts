@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { getArticles } from '../lib/articles';
 import { services } from '../data/services';
 import { site } from '../data/site';
+import { fmt } from '../lib/vyjimky';
 
 const url = (path: string) => `${site.url}${path}`;
 const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
@@ -18,6 +19,18 @@ export const GET: APIRoute = async () => {
     `- Telefon: ${site.phones.main.label}`,
     `- E-mail: ${site.email}`,
     `- Otevírací doba: ${site.hours.map((h) => `${h.days} ${h.time}`).join(', ')}`,
+    // Rozpis svátků má u každého dne datum včetně roku, takže po svátcích nikoho nesplete; při dalším sestavení zmizí
+    ...(Date.now() < Date.parse(site.svatky.do)
+      ? [
+          `- ${site.svatky.nazev}: ${site.svatky.dny
+            .map((d) =>
+              d.opens && d.closes
+                ? `${d.date} ${fmt(d.opens)}–${fmt(d.closes)}`
+                : `${d.date} zavřeno`,
+            )
+            .join(', ')}`,
+        ]
+      : []),
     `- Provozovatel: ${site.company}, IČO ${site.ico}`,
     '',
     '## Hlavní stránky',

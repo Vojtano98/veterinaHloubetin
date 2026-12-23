@@ -5,6 +5,7 @@ import Wave from '../components/Wave.astro';
 import InfoBox from '../components/InfoBox.astro';
 import Reviews from '../components/Reviews.astro';
 import ServicesSection from '../components/ServicesSection.astro';
+import SvatecniDoba from '../components/SvatecniDoba.astro';
 import InfoSection from '../components/InfoSection.astro';
 import TeamSection from '../components/TeamSection.astro';
 import Icon from '../components/Icon.astro';
@@ -60,6 +61,9 @@ const heroSm = await getImage({ src: heroDog, width: 800, format: 'webp', qualit
     </div>
     <Wave variant="curve" position="bottom" color="#FFFFFF" height="5vw" />
   </section>
+
+  <!-- Sváteční ordinační doba – jen v období svátků -->
+  <SvatecniDoba />
 
   <!-- RECENZE -->
   <section class="section reviews-section" aria-labelledby="recenze">

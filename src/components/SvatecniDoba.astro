@@ -1,0 +1,206 @@
+---
+import Icon from './Icon.astro';
+import JenVObdobi from './JenVObdobi.astro';
+import { site } from '../data/site';
+import { fmt } from '../lib/vyjimky';
+
+// Rozpis sváteční ordinační doby (site.svatky). Zobrazuje se jen v období svátků, dnešní den zvýrazní skript.
+const { svatky } = site;
+const dny = svatky.dny.map((d) => {
+  const den = new Date(`${d.date}T12:00:00Z`);
+  return {
+    ...d,
+    datum: `${den.getUTCDate()}. ${den.getUTCMonth() + 1}.`,
+    nazev: d.nazev ?? new Intl.DateTimeFormat('cs-CZ', { timeZone: 'UTC', weekday: 'long' }).format(den),
+  };
+});
+---
+
+<JenVObdobi od={svatky.od} do={svatky.do}>
+  <section class="svatky" id="svatecni-doba" aria-labelledby="svatecni-doba-nadpis">
+    <div class="svatky__card">
+      <h2 id="svatecni-doba-nadpis" class="svatky__title"><Icon name="calendar" size={24} /> {svatky.nazev}</h2>
+      <table class="svatky__table">
+        <thead class="sr-only">
+          <tr><th scope="col">Den</th><th scope="col">Ordinační doba</th></tr>
+        </thead>
+        <tbody>
+          {
+            dny.map((d) => (
+              <tr data-svatek={d.date}>
+                <th scope="row">
+                  <span class="svatky__date">{d.datum}</span> {d.nazev}
+                </th>
+                <td>
+                  {d.opens && d.closes ? (
+                    <strong>{`${fmt(d.opens)}–${fmt(d.closes)}`}</strong>
+                  ) : (
+                    <strong class="svatky__closed">Zavřeno</strong>
+                  )}
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+      <p class="svatky__note">
+        Pohotovost mimo ordinační dobu dle dostupnosti a po předchozí telefonické domluvě:
+        <a class="nowrap" href={site.phones.main.href}>{site.phones.main.label}</a>
+      </p>
+    </div>
+  </section>
+</JenVObdobi>
+
+<script>
+  import { dateKey } from '../lib/vyjimky';
+
+  const update = () => {
+    const today = dateKey(new Date());
+    document.querySelectorAll<HTMLElement>('[data-svatek]').forEach((row) => {
+      const isToday = row.dataset.svatek === today;
+      row.classList.toggle('is-today', isToday);
+      row.classList.toggle('is-past', row.dataset.svatek! < today);
+      if (isToday) row.setAttribute('aria-current', 'date');
+      else row.removeAttribute('aria-current');
+    });
+  };
+  update();
+  setInterval(update, 60_000);
+</script>
+
+<style>
+  .svatky {
+    width: 90%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 36px 0 12px;
+    font-family: var(--f-head);
+    /* Kotva nesmí skončit pod přilepenou hlavičkou */
+    scroll-margin-top: 90px;
+  }
+
+  .svatky__card {
+    padding: 26px 28px 22px;
+    border: 2px solid var(--c-orange);
+    border-radius: 20px;
+    background: var(--c-white);
+    box-shadow: 0 20px 40px -28px rgba(0, 0, 0, 0.4);
+  }
+
+  .svatky__title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 0 14px;
+    color: var(--c-heading);
+    font-family: var(--f-head);
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+
+  .svatky__title :global(svg) {
+    flex: none;
+    color: var(--c-orange-deep);
+  }
+
+  .svatky__table {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--c-ink);
+    font-size: 17px;
+    line-height: 1.4;
+  }
+
+  .svatky__table tbody tr:nth-child(odd) {
+    background: var(--c-cream);
+  }
+
+  .svatky__table tbody th,
+  .svatky__table tbody td {
+    width: 50%;
+    padding: 9px 16px;
+    border: 0;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  .svatky__table tbody th {
+    font-weight: 600;
+  }
+
+  .svatky__table tbody td {
+    text-align: right;
+  }
+
+  .svatky__table strong {
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .svatky__date {
+    display: inline-block;
+    min-width: 58px;
+    font-weight: 800;
+  }
+
+  .svatky__closed {
+    color: #b42318;
+  }
+
+  .svatky__table .is-past {
+    opacity: 0.55;
+  }
+
+  .svatky__table .is-today {
+    box-shadow: inset 4px 0 0 var(--c-orange-deep);
+  }
+
+  .svatky__table .is-today th::after {
+    content: 'dnes';
+    margin-left: 8px;
+    padding: 2px 9px;
+    border-radius: 100px;
+    background: var(--c-link);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .svatky__note {
+    padding: 16px 0 0;
+    color: #555;
+    font-size: 15px;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .svatky__note a {
+    color: var(--c-accent-text);
+    font-weight: 800;
+  }
+
+  @media (max-width: 767px) {
+    .svatky {
+      padding: 24px 0 8px;
+    }
+    .svatky__card {
+      padding: 18px 12px 16px;
+    }
+    .svatky__title {
+      font-size: 21px;
+    }
+    .svatky__table {
+      font-size: 15px;
+    }
+    .svatky__table tbody th,
+    .svatky__table tbody td {
+      width: auto;
+      padding: 8px 10px;
+    }
+    .svatky__date {
+      min-width: 50px;
+    }
+  }
+</style>

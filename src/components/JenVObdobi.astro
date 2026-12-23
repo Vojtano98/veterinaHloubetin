@@ -1,0 +1,23 @@
+---
+// Obsah viditelný jen v daném období (např. vánoční ordinační doba). Po skončení zmizí sám, bez nasazení webu.
+// Skript je schválně hned za obsahem: rozhodne ještě před vykreslením, takže nic neproblikne ani neposkočí.
+interface Props {
+  /** Začátek a konec ve formátu ISO s časovou zónou */
+  od: string;
+  do: string;
+  class?: string;
+}
+
+const { od, do: konec, class: className } = Astro.props;
+---
+
+<div class={className} data-od={Date.parse(od)} data-do={Date.parse(konec)}><slot /></div>
+<script is:inline>
+  (function (el) {
+    function update() {
+      el.hidden = Date.now() < Number(el.dataset.od) || Date.now() >= Number(el.dataset.do);
+    }
+    update();
+    setInterval(update, 60000);
+  })(document.currentScript.previousElementSibling);
+</script>

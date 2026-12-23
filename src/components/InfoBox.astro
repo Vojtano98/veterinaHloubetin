@@ -2,6 +2,7 @@
 import { site } from '../data/site';
 import Icon from './Icon.astro';
 import OpenStatus from './OpenStatus.astro';
+import SvatecniOdkaz from './SvatecniOdkaz.astro';
 
 // Box s adresou, telefonem a otevírací dobou (úvod + konec článků): nadpis vlevo, tři podbarvené dlaždice.
 // Tlačítka a stav ordinace jsou ve všech dlaždicích dole v jedné linii.
@@ -46,7 +47,7 @@ const { title, subtitle, class: className, layout = 'row' } = Astro.props;
 
   <div class="tile tile--hours">
     <span class="tile__icon"><Icon name="clock" size={20} /></span>
-    <span class="tile__body">
+    <div class="tile__body">
       <span class="tile__label">Ordinační hodiny</span>
       <dl class="hours">
         {
@@ -58,8 +59,9 @@ const { title, subtitle, class: className, layout = 'row' } = Astro.props;
           ))
         }
       </dl>
+      <SvatecniOdkaz class="tile__svatky" />
       <span class="tile__foot"><OpenStatus compact class="tile__status" /></span>
-    </span>
+    </div>
   </div>
 </div>
 
@@ -318,7 +320,8 @@ const { title, subtitle, class: className, layout = 'row' } = Astro.props;
     .tile__hint {
       grid-column: 1;
     }
-    .hours {
+    .hours,
+    .tile :global(.tile__svatky) {
       grid-column: 1;
     }
     .tile__foot {

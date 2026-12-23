@@ -1,0 +1,29 @@
+---
+import JenVObdobi from './JenVObdobi.astro';
+import { site } from '../data/site';
+import { rozsah } from '../lib/vyjimky';
+
+// Upozornění pod běžnými ordinačními hodinami: v období svátků platí jiný rozpis (odkaz na něj)
+const { svatky } = site;
+const { class: className } = Astro.props as { class?: string };
+---
+
+<JenVObdobi od={svatky.od} do={svatky.do} class={className}>
+  <a class="svatky-odkaz" href="/kontakty/#svatecni-doba">
+    <span class="nowrap">{rozsah(svatky.dny[0].date, svatky.dny[svatky.dny.length - 1].date)}</span> platí {svatky.nazev.toLowerCase()}
+  </a>
+</JenVObdobi>
+
+<style>
+  .svatky-odkaz {
+    display: inline-block;
+    padding: 6px 0;
+    color: var(--c-accent-text);
+    font-family: var(--f-head);
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.4;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

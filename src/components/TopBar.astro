@@ -18,9 +18,17 @@ const hours = site.hours.map((h) => ({
 <!-- Běžně ordinační hodiny; pohotovost jen jako mimořádné oznámení (site.vyjimky) -->
 <div class="info-bar" data-info-bar data-vyjimky={JSON.stringify(site.vyjimky)}>
   <!-- Oznámení mimořádné pohotovosti – zobrazí ho skript jen v daném okně -->
-  <a class="info-bar__hours" href="/kontakty/" hidden data-special-hours>
+  <a
+    class="info-bar__hours"
+    href="/kontakty/"
+    hidden
+    data-special-hours
+    data-od={Date.parse(site.svatky.od)}
+    data-do={Date.parse(site.svatky.do)}
+  >
     <span data-hours-text></span>
-    <span class="info-bar__full">Ostatní dny dle ordinačních hodin.</span>
+    <span class="info-bar__full" data-hours-else>Ostatní dny dle ordinačních hodin.</span>
+    <span class="info-bar__more" data-hours-svatky hidden>{site.svatky.nazev}</span>
   </a>
   <a class="info-bar__tel info-bar__special" href={site.phones.main.href} hidden data-special>
     <span data-special-text></span>
@@ -60,6 +68,11 @@ const hours = site.hours.map((h) => ({
       special.querySelector('[data-special-text]')!.textContent = emergency ? emergency.slice(0, cut) : '';
       special.querySelector('[data-special-last]')!.textContent = emergency ? emergency.slice(cut + 1) : '';
       specialHours.querySelector('[data-hours-text]')!.textContent = info?.kind === 'hodiny' ? info.text : '';
+      // V období svátků odkazuje lišta na celý rozpis
+      const svatky = Date.now() >= Number(specialHours.dataset.od) && Date.now() < Number(specialHours.dataset.do);
+      specialHours.setAttribute('href', svatky ? '/kontakty/#svatecni-doba' : '/kontakty/');
+      specialHours.querySelector<HTMLElement>('[data-hours-else]')!.hidden = svatky;
+      specialHours.querySelector<HTMLElement>('[data-hours-svatky]')!.hidden = !svatky;
       special.hidden = info?.kind !== 'pohotovost';
       specialHours.hidden = info?.kind !== 'hodiny';
       regular.hidden = Boolean(info);
@@ -112,6 +125,13 @@ const hours = site.hours.map((h) => ({
 
   .info-bar__short {
     display: none;
+  }
+
+  .info-bar__more {
+    display: inline-block;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
   }
 
   .info-bar .is-today {

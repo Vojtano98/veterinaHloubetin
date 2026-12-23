@@ -21,6 +21,8 @@ export type Hodiny = {
   /** Otevírací doba v ten den, např. '09:00' a '19:00'; vynechat = celý den zavřeno */
   opens?: string;
   closes?: string;
+  /** Název dne do rozpisu, např. 'Štědrý den' (výchozí: den v týdnu) */
+  nazev?: string;
   /** Od kdy se má v horní liště předem oznamovat (ISO s časovou zónou; výchozí: 7 dní předem) */
   announceFrom?: string;
   /** Do kdy se má v liště oznamovat (ISO s časovou zónou; výchozí: do konce dne) */
@@ -47,7 +49,8 @@ export const time = (d: Date) =>
   new Intl.DateTimeFormat('cs-CZ', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).format(d);
 
 const date = (d: Date) => new Intl.DateTimeFormat('cs-CZ', { timeZone: TZ, day: 'numeric', month: 'numeric' }).format(d);
-const fmt = (t: string) => t.replace(/^0/, '');
+/** „09:00“ → „9:00“ */
+export const fmt = (t: string) => t.replace(/^0/, '');
 
 /** „dnes“ / „zítra“ / „26. 10.“ vůči aktuálnímu dni */
 const when = (d: Date, now: Date) => {
@@ -87,6 +90,12 @@ export function hoursOn(list: Vyjimka[], d: Date): [string, string] | null | und
   return h.opens && h.closes ? [h.opens, h.closes] : null;
 }
 
+/** Rozsah dnů RRRR-MM-DD pro text: „24. 12.–3. 1.“, ve stejném měsíci „28.–29. 11.“ */
+export function rozsah(from: string, to: string) {
+  const [a, b] = [from, to].map((key) => new Date(`${key}T12:00:00Z`));
+  return `${a.getUTCMonth() === b.getUTCMonth() ? `${a.getUTCDate()}.` : date(a)}–${date(b)}`;
+}
+
 const dayIn = ['v neděli', 'v pondělí', 'v úterý', 've středu', 've čtvrtek', 'v pátek', 'v sobotu'];
 
 /** Oznámení do horní lišty: pohotovost (s telefonem) má přednost před změnou hodin */
@@ -102,8 +111,12 @@ export function barInfo(list: Vyjimka[], now = new Date()): { kind: 'pohotovost'
   }
 
   const today = dayNum(now);
+  const { min } = nowInPrague(now);
+  const zitra = list.filter(isHodiny).some((x) => keyNum(x.date) === today + 1);
   const h = list
     .filter(isHodiny)
+    // Když dnes už skončila ordinační doba a zítra je další výjimka, oznamuje se rovnou zítřek
+    .filter((x) => !(zitra && keyNum(x.date) === today && x.closes && min >= toMin(x.closes)))
     .filter((x) => keyNum(x.date) >= today)
     .filter((x) => now >= (x.announceFrom ? new Date(x.announceFrom) : new Date((keyNum(x.date) - 7) * DAY)))
     .filter((x) => !x.announceTo || now < new Date(x.announceTo))
@@ -123,7 +136,7 @@ export function barInfo(list: Vyjimka[], now = new Date()): { kind: 'pohotovost'
   if (last !== h) {
     const days = keyNum(last.date) - keyNum(h.date) + 1;
     const end = new Date(`${last.date}T12:00:00Z`);
-    const range = `${d.getUTCMonth() === end.getUTCMonth() ? `${d.getUTCDate()}.` : date(d)}–${date(end)}`;
+    const range = rozsah(h.date, last.date);
     const text =
       diff === 0 && days === 2
         ? 'Dnes a zítra výjimečně zavřeno.'

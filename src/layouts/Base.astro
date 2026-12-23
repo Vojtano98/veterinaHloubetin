@@ -76,15 +76,25 @@ const org = {
   },
   geo: { '@type': 'GeoCoordinates', latitude: site.address.lat, longitude: site.address.lng },
   hasMap: site.mapsUrl,
-  openingHoursSpecification: site.hours.map((h) => ({
-    '@type': 'OpeningHoursSpecification',
-    dayOfWeek: h.schema.map(
-      (d) =>
-        ({ Mo: 'Monday', Tu: 'Tuesday', We: 'Wednesday', Th: 'Thursday', Fr: 'Friday', Sa: 'Saturday', Su: 'Sunday' })[d],
-    ),
-    opens: h.opens,
-    closes: h.closes,
-  })),
+  openingHoursSpecification: [
+    ...site.hours.map((h) => ({
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: h.schema.map(
+        (d) =>
+          ({ Mo: 'Monday', Tu: 'Tuesday', We: 'Wednesday', Th: 'Thursday', Fr: 'Friday', Sa: 'Saturday', Su: 'Sunday' })[d],
+      ),
+      opens: h.opens,
+      closes: h.closes,
+    })),
+    // Sváteční dny s datem; 00:00–00:00 znamená podle Googlu celý den zavřeno
+    ...(Date.now() < Date.parse(site.svatky.do) ? site.svatky.dny : []).map((d) => ({
+      '@type': 'OpeningHoursSpecification',
+      opens: d.opens ?? '00:00',
+      closes: d.closes ?? '00:00',
+      validFrom: d.date,
+      validThrough: d.date,
+    })),
+  ],
   areaServed: ['Praha 9', 'Praha 14', 'Praha-Hloubětín'],
   foundingDate: '2008',
   sameAs: [site.social.facebook, site.social.instagram, site.firmyCz],

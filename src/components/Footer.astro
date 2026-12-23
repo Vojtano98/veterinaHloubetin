@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { nav, site } from '../data/site';
 import Icon from './Icon.astro';
+import SvatecniOdkaz from './SvatecniOdkaz.astro';
 import logo from '../assets/uploads/2024/05/Upload-Image-removebg-preview.png';
 
 const year = new Date().getFullYear();
@@ -66,6 +67,7 @@ const hasCookieYes = import.meta.env.PUBLIC_PREVIEW !== '1';
           ))
         }
       </dl>
+      <SvatecniOdkaz />
     </div>
   </div>
 

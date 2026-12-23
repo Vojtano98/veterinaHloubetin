@@ -1,6 +1,29 @@
-import type { Vyjimka } from '../lib/vyjimky';
+import type { Hodiny, Vyjimka } from '../lib/vyjimky';
 
 // Centrální údaje o klinice – změna zde se projeví na celém webu.
+
+// Sváteční ordinační doba: rozpis na úvodní stránce a v Kontaktech, odkaz na něj u běžných hodin (patička, dlaždice).
+// Zobrazuje se jen od–do a pak sama zmizí. Dny počítá i pilulka a horní lišta (jsou součástí `vyjimky` níže).
+// Bez opens/closes = zavřeno.
+// Příští svátky: přepište název, období a dny.
+const svatky: { nazev: string; od: string; do: string; dny: Hodiny[] } = {
+  nazev: 'Vánoční ordinační doba',
+  od: '2026-12-17T00:00:00+01:00',
+  do: '2027-01-04T00:00:00+01:00',
+  dny: [
+    { kind: 'hodiny', date: '2026-12-24', nazev: 'Štědrý den', opens: '09:00', closes: '10:00' },
+    { kind: 'hodiny', date: '2026-12-25', opens: '09:00', closes: '11:00' },
+    { kind: 'hodiny', date: '2026-12-26', opens: '09:00', closes: '11:00' },
+    { kind: 'hodiny', date: '2026-12-27', opens: '09:00', closes: '11:00' },
+    { kind: 'hodiny', date: '2026-12-28', opens: '09:00', closes: '12:00' },
+    { kind: 'hodiny', date: '2026-12-29', opens: '09:00', closes: '15:00' },
+    { kind: 'hodiny', date: '2026-12-30', opens: '09:00', closes: '18:00' },
+    { kind: 'hodiny', date: '2026-12-31', nazev: 'Silvestr', opens: '09:00', closes: '12:00' },
+    { kind: 'hodiny', date: '2027-01-01', nazev: 'Nový rok' },
+    { kind: 'hodiny', date: '2027-01-02', opens: '09:00', closes: '11:00' },
+    { kind: 'hodiny', date: '2027-01-03', opens: '09:00', closes: '11:00' },
+  ],
+};
 
 export const site = {
   name: 'Veterinární klinika Hloubětín',
@@ -40,6 +63,8 @@ export const site = {
     { days: 'Neděle', short: 'Ne', time: '16:00–18:00', schema: ['Su'], opens: '16:00', closes: '18:00' },
   ],
 
+  svatky,
+
   // Mimořádné časy (pohotovost, svátky…). Zobrazí se jen v daném okně a pak samy zmizí.
   // Pozor na letní (+02:00) a zimní (+01:00) čas – špatný posun nebo tvar zastaví build s popisem chyby.
   // Vzory:
@@ -61,6 +86,7 @@ export const site = {
     { kind: 'hodiny', date: '2026-11-29' },
     // Neděle 20. 12. 2026 výjimečně zavřeno, od pondělí 21. 12. běžné ordinační hodiny
     { kind: 'hodiny', date: '2026-12-20' },
+    ...svatky.dny,
   ] as Vyjimka[],
 
   social: {

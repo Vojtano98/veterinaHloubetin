@@ -6,6 +6,8 @@ import ContactForm from '../components/ContactForm.astro';
 import Wave from '../components/Wave.astro';
 import Icon from '../components/Icon.astro';
 import OpenStatus from '../components/OpenStatus.astro';
+import SvatecniDoba from '../components/SvatecniDoba.astro';
+import SvatecniOdkaz from '../components/SvatecniOdkaz.astro';
 import { site } from '../data/site';
 import mapa from '../assets/uploads/2025/12/Mapa-Veterina-min.jpg';
 import budova1 from '../assets/uploads/2024/05/Web-Photos-DSC6556.webp';
@@ -33,6 +35,8 @@ const jsonLd = {
     crumbs={[{ label: 'Kontakty' }]}
   />
 
+  <SvatecniDoba />
+
   <section class="section intro">
     <div class="row cols cols--2 details">
       <div class="blurbs">
@@ -52,6 +56,7 @@ const jsonLd = {
           <div>
             <h2 class="blurb__title">Ordinační hodiny</h2>
             <p>{site.hours.map((h) => <>{h.days}: <span class="nowrap">{h.time}</span><br /></>)}</p>
+            <SvatecniOdkaz />
             <OpenStatus class="blurb__status" />
           </div>
         </div>
