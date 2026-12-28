@@ -21,6 +21,8 @@ export type Hodiny = {
   /** Otevírací doba v ten den, např. '09:00' a '19:00'; vynechat = celý den zavřeno */
   opens?: string;
   closes?: string;
+  /** Dodatečná změna už zveřejněného rozpisu: štítek „Změna“ a upozornění v liště předem */
+  zmena?: boolean;
   /** Název dne do rozpisu, např. 'Štědrý den' (výchozí: den v týdnu) */
   nazev?: string;
   /** Od kdy se má v horní liště předem oznamovat (ISO s časovou zónou; výchozí: 7 dní předem) */
@@ -150,7 +152,18 @@ export function barInfo(list: Vyjimka[], now = new Date()): { kind: 'pohotovost'
 
   const den = diff === 0 ? 'Dnes' : diff === 1 ? `Zítra (${date(d)})` : cap(`${dayIn[d.getUTCDay()]} ${date(d)}`);
   const what = h.opens && h.closes ? `výjimečně otevřeno ${fmt(h.opens)}–${fmt(h.closes)}` : 'výjimečně zavřeno';
-  return { kind: 'hodiny', text: `${den} ${what}.` };
+  // Dodatečné změny v dalších dnech připojí lišta rovnou, ať o nich lidé vědí předem
+  const hodiny = (x: Hodiny) => (x.opens && x.closes ? `${fmt(x.opens)}–${fmt(x.closes)}` : 'zavřeno');
+  const dalsi = list
+    .filter(isHodiny)
+    .filter((x) => x.zmena && keyNum(x.date) > keyNum(h.date) && keyNum(x.date) <= today + 7)
+    .sort((a, b) => keyNum(a.date) - keyNum(b.date))
+    .map((x) => `${date(new Date(`${x.date}T12:00:00Z`))} ${hodiny(x)}`);
+  if (h.zmena) {
+    const prvni = `${den.charAt(0).toLowerCase()}${den.slice(1)} ${h.opens && h.closes ? 'otevřeno ' : ''}${hodiny(h)}`;
+    return { kind: 'hodiny', text: `Změna: ${[prvni, ...dalsi].join(', ')}.` };
+  }
+  return { kind: 'hodiny', text: `${den} ${what}.${dalsi.length ? ` Změna: ${dalsi.join(', ')}.` : ''}` };
 }
 
 /** Konec probíhající pohotovosti pro pilulku („8:00“ nebo „zítřka 8:00“) */

@@ -4,7 +4,7 @@ import type { Hodiny, Vyjimka } from '../lib/vyjimky';
 
 // Sváteční ordinační doba: rozpis na úvodní stránce a v Kontaktech, odkaz na něj u běžných hodin (patička, dlaždice).
 // Zobrazuje se jen od–do a pak sama zmizí. Dny počítá i pilulka a horní lišta (jsou součástí `vyjimky` níže).
-// Bez opens/closes = zavřeno.
+// Bez opens/closes = zavřeno, zmena = dodatečná změna (štítek v rozpisu, upozornění v liště).
 // Příští svátky: přepište název, období a dny.
 const svatky: { nazev: string; od: string; do: string; dny: Hodiny[] } = {
   nazev: 'Vánoční ordinační doba',
@@ -16,8 +16,8 @@ const svatky: { nazev: string; od: string; do: string; dny: Hodiny[] } = {
     { kind: 'hodiny', date: '2026-12-26', opens: '09:00', closes: '11:00' },
     { kind: 'hodiny', date: '2026-12-27', opens: '09:00', closes: '11:00' },
     { kind: 'hodiny', date: '2026-12-28', opens: '09:00', closes: '12:00' },
-    { kind: 'hodiny', date: '2026-12-29', opens: '09:00', closes: '15:00' },
-    { kind: 'hodiny', date: '2026-12-30', opens: '09:00', closes: '18:00' },
+    { kind: 'hodiny', date: '2026-12-29', opens: '09:00', closes: '14:00', zmena: true },
+    { kind: 'hodiny', date: '2026-12-30', opens: '09:00', closes: '14:00', zmena: true },
     { kind: 'hodiny', date: '2026-12-31', nazev: 'Silvestr', opens: '09:00', closes: '12:00' },
     { kind: 'hodiny', date: '2027-01-01', nazev: 'Nový rok' },
     { kind: 'hodiny', date: '2027-01-02', opens: '09:00', closes: '11:00' },

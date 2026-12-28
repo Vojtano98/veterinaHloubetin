@@ -169,6 +169,23 @@ describe('Vánoce 2026: rozpis po dnech, přechod na další den', () => {
   });
 });
 
+describe('dodatečná změna rozpisu (29. a 30. 12. 2026)', () => {
+  const list: Vyjimka[] = [
+    { kind: 'hodiny', date: '2026-12-28', opens: '09:00', closes: '12:00' },
+    { kind: 'hodiny', date: '2026-12-29', opens: '09:00', closes: '14:00', zmena: true },
+    { kind: 'hodiny', date: '2026-12-30', opens: '09:00', closes: '14:00', zmena: true },
+    { kind: 'hodiny', date: '2026-12-31', opens: '09:00', closes: '12:00' },
+  ];
+  const lista = (iso: string) => barInfo(list, at(iso))?.text;
+  test('lišta ji hlásí předem i v daný den a pak přestane', () => {
+    assert.equal(lista('2026-12-28T10:00:00+01:00'), 'Dnes výjimečně otevřeno 9:00–12:00. Změna: 29. 12. 9:00–14:00, 30. 12. 9:00–14:00.');
+    assert.equal(lista('2026-12-28T12:00:00+01:00'), 'Změna: zítra (29. 12.) otevřeno 9:00–14:00, 30. 12. 9:00–14:00.');
+    assert.equal(lista('2026-12-29T10:00:00+01:00'), 'Změna: dnes otevřeno 9:00–14:00, 30. 12. 9:00–14:00.');
+    assert.equal(lista('2026-12-30T10:00:00+01:00'), 'Změna: dnes otevřeno 9:00–14:00.');
+    assert.equal(lista('2026-12-30T14:00:00+01:00'), 'Zítra (31. 12.) výjimečně otevřeno 9:00–12:00.');
+  });
+});
+
 describe('pohotovost přes půlnoc (25.–26. 10. 2026, den změny na zimní čas)', () => {
   const okno = { from: '2026-10-25T20:30:00+01:00', to: '2026-10-26T08:00:00+01:00' };
   const list: Vyjimka[] = [{ ...okno, announceFrom: '2026-10-24T12:00:00+02:00' }];
