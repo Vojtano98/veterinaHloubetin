@@ -1,12 +1,14 @@
 import petr from '../assets/uploads/2025/05/Petr.webp';
 import helena from '../assets/uploads/2025/05/Stastna.webp';
+import silvia from '../assets/uploads/2026/12/silvia-barazorda-romero.jpg';
 import veronika from '../assets/uploads/2025/05/Sestra2.jpg';
 import nikola from '../assets/uploads/2025/05/NikolaB.webp';
 
 export type Member = {
   id: string;
   name: string;
-  role: string;
+  /** Zaměření oddělené čárkami; vynechat, dokud ho klinika nepotvrdí */
+  role?: string;
   /** Pracovní pozice tak, jak se zobrazuje na webu */
   title: string;
   doctor: boolean;
@@ -32,6 +34,13 @@ export const team: Member[] = [
     doctor: true,
     phone: { label: '+420 777 658 968', href: 'tel:+420777658968' },
     photo: helena,
+  },
+  {
+    id: 'silvia-barazorda-romero',
+    name: 'MVDr. Silvia Barazorda Romero, Ph.D.',
+    title: 'Veterinární lékařka',
+    doctor: true,
+    photo: silvia,
   },
   { id: 'veronika-zemlickova', name: 'Veronika Žemličková', role: 'veterinární sestra', title: 'Veterinární sestra', doctor: false, photo: veronika },
   { id: 'nikola-buchtelova', name: 'Nikola Buchtelová', role: 'veterinární sestra', title: 'Veterinární sestra', doctor: false, photo: nikola },

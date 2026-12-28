@@ -19,13 +19,13 @@ const nurses = team.filter((m) => !m.doctor && m.photo);
       </p>
     </header>
 
-    <ul class="crew__doctors">
+    <ul class:list={['crew__doctors', { 'crew__doctors--three': doctors.length % 3 === 0 }]}>
       {
         doctors.map((m) => (
           <li class="doc">
             <div class="doc__photo">
               {m.photo && (
-                <Image src={m.photo} alt={m.name} width={420} height={560} widths={[280, 420, 640]} sizes="(max-width: 767px) 90vw, 260px" loading="lazy" />
+                <Image src={m.photo} alt={m.name} width={420} height={560} widths={[280, 420, 640]} sizes="(max-width: 767px) 112px, (max-width: 1100px) 260px, 350px" loading="lazy" />
               )}
             </div>
             <div class="doc__body">
@@ -33,11 +33,13 @@ const nurses = team.filter((m) => !m.doctor && m.photo);
                 <Icon name="stethoscope" size={14} /> {m.title}
               </span>
               <h3 class="doc__name">{m.name}</h3>
-              <ul class="chips" aria-label="Zaměření">
-                {m.role.split(/,\s*/).map((r) => (
-                  <li>{r}</li>
-                ))}
-              </ul>
+              {m.role && (
+                <ul class="chips" aria-label="Zaměření">
+                  {m.role.split(/,\s*/).map((r) => (
+                    <li>{r}</li>
+                  ))}
+                </ul>
+              )}
               {m.phone && (
                 <a class="doc__call" href={m.phone.href}>
                   <Icon name="phone" size={16} />
@@ -317,6 +319,21 @@ const nurses = team.filter((m) => !m.doctor && m.photo);
     line-height: 1.25;
   }
 
+  /* Tři lékaři na počítači: tři sloupce, fotka nad textem, aby v mřížce nezůstalo prázdné místo */
+  @media (min-width: 1101px) {
+    .crew__doctors--three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .crew__doctors--three .doc {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto 1fr;
+    }
+    .crew__doctors--three .doc__photo {
+      min-height: 0;
+      aspect-ratio: 1 / 1.05;
+    }
+  }
+
   @media (max-width: 1100px) {
     .crew__doctors {
       grid-template-columns: 1fr;
@@ -336,7 +353,7 @@ const nurses = team.filter((m) => !m.doctor && m.photo);
     .crew__lead {
       font-size: 16px;
     }
-    /* Fotka vedle textu, ať dva lékaři nezaberou několik obrazovek */
+    /* Fotka vedle textu, ať lékaři nezaberou několik obrazovek */
     .doc {
       grid-template-columns: 112px minmax(0, 1fr);
     }
@@ -349,6 +366,26 @@ const nurses = team.filter((m) => !m.doctor && m.photo);
     .doc__name {
       padding: 8px 0;
       font-size: 18px;
+    }
+    /* Štítek a telefon se do úzké karty vejdou na jeden řádek */
+    .badge {
+      padding: 4px 9px;
+      font-size: 10.5px;
+      letter-spacing: 0.3px;
+    }
+    .badge :global(svg) {
+      display: none;
+    }
+    .doc__call {
+      gap: 6px;
+      padding: 9px 11px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .doc__call :global(svg) {
+      flex: 0 0 auto;
+      width: 14px;
+      height: 14px;
     }
     /* Všechny sestry vedle sebe i na telefonu */
     .crew__nurses {
@@ -392,6 +429,21 @@ const nurses = team.filter((m) => !m.doctor && m.photo);
   }
 
   @media (max-width: 360px) {
+    .doc {
+      grid-template-columns: 96px minmax(0, 1fr);
+    }
+    .doc__body {
+      padding: 12px 10px;
+    }
+    .badge {
+      padding: 4px 7px;
+      font-size: 9.5px;
+      letter-spacing: 0;
+    }
+    .doc__call {
+      padding: 8px 9px;
+      font-size: 12px;
+    }
     .crew__nurses {
       gap: 6px;
     }
