@@ -129,7 +129,7 @@ describe('Vánoce 2026: rozpis po dnech, přechod na další den', () => {
     { kind: 'hodiny', date: '2026-12-24', opens: '09:00', closes: '10:00' },
     { kind: 'hodiny', date: '2026-12-25', opens: '09:00', closes: '11:00' },
     { kind: 'hodiny', date: '2026-12-28', opens: '09:00', closes: '12:00' },
-    { kind: 'hodiny', date: '2026-12-29', opens: '09:00', closes: '15:00' },
+    { kind: 'hodiny', date: '2026-12-29', opens: '09:00', closes: '14:00' },
     { kind: 'hodiny', date: '2026-12-31', opens: '09:00', closes: '12:00' },
     { kind: 'hodiny', date: '2027-01-01' },
     { kind: 'hodiny', date: '2027-01-02', opens: '09:00', closes: '11:00' },
@@ -153,7 +153,7 @@ describe('Vánoce 2026: rozpis po dnech, přechod na další den', () => {
   });
   test('28. 12. otevřeno do 12:00, potom zavřeno', () => {
     assert.equal(lista('2026-12-28T10:00:00+01:00'), 'Dnes výjimečně otevřeno 9:00–12:00.');
-    assert.equal(lista('2026-12-28T13:00:00+01:00'), 'Zítra (29. 12.) výjimečně otevřeno 9:00–15:00.');
+    assert.equal(lista('2026-12-28T13:00:00+01:00'), 'Zítra (29. 12.) výjimečně otevřeno 9:00–14:00.');
     assert.equal(pilulka('2026-12-28T11:59:00+01:00').text, 'Zavíráme v 12:00');
     assert.deepEqual(pilulka('2026-12-28T12:00:00+01:00'), { open: false, emergency: false, title: 'Zavřeno', text: 'Otevíráme zítra v 9:00' });
   });
@@ -166,23 +166,6 @@ describe('Vánoce 2026: rozpis po dnech, přechod na další den', () => {
   test('rozsah dnů a kontrola zápisu', () => {
     assert.equal(rozsah('2026-12-24', '2027-01-03'), '24. 12.–3. 1.');
     assert.deepEqual(validateVyjimky(list), []);
-  });
-});
-
-describe('dodatečná změna rozpisu (29. a 30. 12. 2026)', () => {
-  const list: Vyjimka[] = [
-    { kind: 'hodiny', date: '2026-12-28', opens: '09:00', closes: '12:00' },
-    { kind: 'hodiny', date: '2026-12-29', opens: '09:00', closes: '14:00', zmena: true },
-    { kind: 'hodiny', date: '2026-12-30', opens: '09:00', closes: '14:00', zmena: true },
-    { kind: 'hodiny', date: '2026-12-31', opens: '09:00', closes: '12:00' },
-  ];
-  const lista = (iso: string) => barInfo(list, at(iso))?.text;
-  test('lišta ji hlásí předem i v daný den a pak přestane', () => {
-    assert.equal(lista('2026-12-28T10:00:00+01:00'), 'Dnes výjimečně otevřeno 9:00–12:00. Změna: 29. 12. 9:00–14:00, 30. 12. 9:00–14:00.');
-    assert.equal(lista('2026-12-28T12:00:00+01:00'), 'Změna: zítra (29. 12.) otevřeno 9:00–14:00, 30. 12. 9:00–14:00.');
-    assert.equal(lista('2026-12-29T10:00:00+01:00'), 'Změna: dnes otevřeno 9:00–14:00, 30. 12. 9:00–14:00.');
-    assert.equal(lista('2026-12-30T10:00:00+01:00'), 'Změna: dnes otevřeno 9:00–14:00.');
-    assert.equal(lista('2026-12-30T14:00:00+01:00'), 'Zítra (31. 12.) výjimečně otevřeno 9:00–12:00.');
   });
 });
 

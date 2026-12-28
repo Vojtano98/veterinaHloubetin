@@ -27,10 +27,9 @@ const dny = svatky.dny.map((d) => {
         <tbody>
           {
             dny.map((d) => (
-              <tr data-svatek={d.date} class:list={{ 'is-zmena': d.zmena }}>
+              <tr data-svatek={d.date}>
                 <th scope="row">
                   <span class="svatky__date">{d.datum}</span> {d.nazev}
-                  {d.zmena && <span class="svatky__zmena">Změna</span>}
                 </th>
                 <td>
                   {d.opens && d.closes ? (
@@ -148,22 +147,6 @@ const dny = svatky.dny.map((d) => {
 
   .svatky__closed {
     color: #b42318;
-  }
-
-  .svatky__table tbody tr.is-zmena {
-    background: #fdecec;
-    color: #8f1d14;
-  }
-
-  .svatky__zmena {
-    display: inline-block;
-    margin-left: 6px;
-    padding: 2px 9px;
-    border-radius: 100px;
-    background: #b42318;
-    color: #fff;
-    font-size: 12px;
-    font-weight: 800;
   }
 
   .svatky__table .is-past {
