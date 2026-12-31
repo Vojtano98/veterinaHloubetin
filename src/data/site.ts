@@ -20,8 +20,8 @@ const svatky: { nazev: string; od: string; do: string; dny: Hodiny[] } = {
     { kind: 'hodiny', date: '2026-12-30', opens: '09:00', closes: '14:00' },
     { kind: 'hodiny', date: '2026-12-31', nazev: 'Silvestr', opens: '09:00', closes: '12:00' },
     { kind: 'hodiny', date: '2027-01-01', nazev: 'Nový rok' },
-    { kind: 'hodiny', date: '2027-01-02', opens: '09:00', closes: '11:00' },
-    { kind: 'hodiny', date: '2027-01-03', opens: '09:00', closes: '11:00' },
+    { kind: 'hodiny', date: '2027-01-02' },
+    { kind: 'hodiny', date: '2027-01-03' },
   ],
 };
 
